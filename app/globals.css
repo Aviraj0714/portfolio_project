@@ -1,26 +1,315 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN TOKENS — single source of truth (design.md)
+   Dark theme is the default. Light theme re-maps the same token
+   names via [data-theme="light"] so every utility/component that
+   references a var() follows the active theme.
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Color — Dark (default) */
+  --bg-void: #050506;
+  --bg-elevated: #0b0c0f;
+  --bg-glass: rgba(255, 255, 255, 0.04);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --text-primary: #f5f5f7;
+  --text-secondary: #9a9aa2;
+  --text-tertiary: #5c5c64;
+  --accent: #5b8cff;
+  --accent-soft: rgba(91, 140, 255, 0.15);
+  --accent-alt: #7cf5d0;
+  --danger: #ff6b6b;
+  --success: #5be3a1;
+
+  /* Motion — easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-power4-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Motion — duration */
+  --dur-instant: 120ms;
+  --dur-fast: 250ms;
+  --dur-base: 450ms;
+  --dur-slow: 800ms;
+  --dur-cinematic: 1200ms;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  /* Font families (display injected by next/font as --font-display) */
+  --font-display-stack: "Cabinet Grotesk", "Clash Display",
+    var(--font-display), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+[data-theme="light"] {
+  /* Color — Light (separate palette, not an inversion — design.md §2.2) */
+  --bg-void: #fbfbfc;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.6);
+  --border-glass: rgba(0, 0, 0, 0.06);
+  --text-primary: #101012;
+  --text-secondary: #55565c;
+  --text-tertiary: #8a8a90;
+  --accent: #3a63e8;
+  --accent-soft: rgba(58, 99, 232, 0.1);
+  --accent-alt: #1fae84;
+  --danger: #e14b4b;
+  --success: #1fae84;
+}
+
+/* ============================================================
+   TAILWIND v4 THEME MAP
+   Colors → --color-* ; Font sizes → --text-* ; Easing/duration
+   and radius are mirrored so utilities exist. `inline` keeps the
+   token vars live so theme switching re-skins utilities at runtime.
+   ============================================================ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg-void: var(--bg-void);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-glass: var(--bg-glass);
+  --color-border-glass: var(--border-glass);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-alt: var(--accent-alt);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+
+  --font-display: var(--font-display-stack);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-hero: clamp(3.5rem, 8vw, 8rem);
+  --text-h1: clamp(2.5rem, 5vw, 4.5rem);
+  --text-h2: clamp(1.75rem, 3vw, 2.75rem);
+  --text-h3: clamp(1.25rem, 2vw, 1.75rem);
+  --text-body-lg: 1.25rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-micro: 0.75rem;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-power4-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================================================
+   BASE
+   ============================================================ */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ============================================================
+   ADVANCED TEXT EFFECTS (Enhancements)
+   ============================================================ */
+.text-gradient {
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-accent {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-alt) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px var(--accent-soft));
+}
+
+.text-glow {
+  text-shadow: 0 0 20px var(--accent-soft), 0 0 40px var(--accent-soft);
+}
+
+/* ============================================================
+   CUSTOM CURSOR (design.md §8 Cursor)
+   8px accent dot → 40px ring on interactive hover, blend diff.
+   Disabled on touch via (pointer: coarse).
+   ============================================================ */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  border: 0 solid transparent;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition:
+    width var(--dur-fast) var(--ease-power4-out),
+    height var(--dur-fast) var(--ease-power4-out),
+    background-color var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft),
+    opacity var(--dur-instant) linear;
+  will-change: transform;
+}
+.has-custom-cursor .cursor-dot {
+  opacity: 1;
+}
+.cursor-dot.is-ring {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border-color: var(--accent);
+  border-width: 1px;
+  mix-blend-mode: difference;
+}
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none;
+}
+@media (pointer: coarse) {
+  .cursor-dot {
+    display: none;
+  }
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: auto;
+  }
+}
+
+/* ============================================================
+   BUTTONS (design.md §8 Buttons)
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-power4-out),
+    background-color var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft),
+    box-shadow var(--dur-fast) var(--ease-soft);
+}
+.btn--primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 24px var(--accent-soft);
+}
+.btn--secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-glass);
+}
+.btn--secondary:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+/* Visible focus ring (a11y floor — design.md §10) */
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   FORMS (Contact terminal) (design.md §8)
+   ============================================================ */
+.form-group {
+  position: relative;
+  margin-bottom: var(--space-5, 24px);
+}
+.form-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-glass);
+  padding: 24px 0 8px 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-soft),
+              box-shadow var(--dur-fast) var(--ease-soft);
+}
+.form-input:focus {
+  border-bottom-color: var(--accent);
+  box-shadow: 0 4px 12px -4px var(--accent-soft);
+}
+.form-label {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--text-tertiary);
+  pointer-events: none;
+  transition: transform var(--dur-fast) var(--ease-out-expo),
+              color var(--dur-fast) var(--ease-soft),
+              font-size var(--dur-fast) var(--ease-soft);
+  transform-origin: left top;
+}
+.form-input:focus ~ .form-label,
+.form-input:not(:placeholder-shown) ~ .form-label {
+  transform: translateY(-16px) scale(0.85);
+  color: var(--text-secondary);
+}
+.form-input:focus ~ .form-label {
+  color: var(--accent);
+}
+.form-input.is-invalid {
+  border-bottom-color: var(--danger);
+}
+.form-input.is-valid {
+  border-bottom-color: var(--success);
+}
+
+/* ============================================================
+   REDUCED MOTION (design.md §10)
+   Keep color/opacity only; cap transitions at --dur-fast.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--dur-fast) !important;
+    scroll-behavior: auto !important;
+  }
 }
